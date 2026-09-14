@@ -3,7 +3,7 @@
     <apiVersion>65.0</apiVersion>
     <isExposed>true</isExposed>
     <masterLabel>BotShield Verify (Human Verification)</masterLabel>
-    <description>BotShield Gate (human verification) — QR/app ceremony with the result delivered through the org (BotShield_Census__c + CDC). Port of the SDK's botshield-verify component.</description>
+    <description>BotShield Gate (human verification) — QR/app ceremony with the result delivered through the org (BotShield_Gate__c + CDC). Port of the SDK's botshield-verify component.</description>
     <targets>
         <target>lightningCommunity__Page</target>
         <target>lightningCommunity__Default</target>

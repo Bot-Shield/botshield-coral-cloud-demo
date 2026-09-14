@@ -1,5 +1,5 @@
 /**
- * BotShieldCensusCheckout — the Census-gated cart checkout for the Coral
+ * BotShieldGateCheckout — the Census-gated cart checkout for the Coral
  * Cloud site.
  *
  * Rail choice: a human present at their own browser is the CENSUS question
@@ -11,7 +11,7 @@
  * ── The Salesforce-native gate ────────────────────────────────────────────
  * The browser never tells us it is verified. The verification happens in the
  * BotShield app; BotShield's Console then writes the outcome INTO THIS ORG as
- * a BotShield_Census__c row (upsert on Request_ID__c, via the External Client
+ * a BotShield_Gate__c row (upsert on Request_ID__c, via the External Client
  * App's client-credentials session — the only writer that can). Change Data
  * Capture is enabled on the object so in-org subscribers react to the row
  * landing. The browser only ever knows the request_id it minted:
@@ -22,7 +22,7 @@
  * The client's word is never the gate; the org's own audit row is. Bookings
  * are created ACTIVE because the human just verified, present-tense.
  */
-public without sharing class BotShieldCensusCheckout {
+public without sharing class BotShieldGateCheckout {
 
     /** A verification older than this is not "present-tense" any more. */
     private static final Integer MAX_VERIFICATION_AGE_MINUTES = 30;
@@ -49,7 +49,7 @@ public without sharing class BotShieldCensusCheckout {
     }
 
     /**
-     * Read the BotShield_Census__c row for a request_id. Cheap SOQL, no
+     * Read the BotShield_Gate__c row for a request_id. Cheap SOQL, no
      * callout — the row exists only if BotShield pushed it. Called on a short
      * interval by botshieldVerify (transport="salesforce") until terminal.
      */
@@ -57,14 +57,14 @@ public without sharing class BotShieldCensusCheckout {
     public static VerificationStatus getVerificationStatus(String requestId) {
         VerificationStatus vs = new VerificationStatus();
         if (String.isBlank(requestId)) { return vs; }
-        List<BotShield_Census__c> rows = [
+        List<BotShield_Gate__c> rows = [
             SELECT Status__c, Result_State__c, Verified__c, Verified_At__c, Attestation_Token__c
-            FROM BotShield_Census__c
+            FROM BotShield_Gate__c
             WHERE Request_ID__c = :requestId
             LIMIT 1
         ];
         if (rows.isEmpty()) { return vs; }
-        BotShield_Census__c r = rows[0];
+        BotShield_Gate__c r = rows[0];
         vs.found = true;
         vs.status = r.Status__c;
         vs.resultState = r.Result_State__c;
@@ -96,7 +96,7 @@ public without sharing class BotShieldCensusCheckout {
             }
 
             // ── The gate: the org's own Census row must say Completed ─────
-            BotShield_Census__c census = gateRow(requestId);
+            BotShield_Gate__c census = gateRow(requestId);
             if (census == null) {
                 out.errorMessage = 'Human verification not confirmed. Please verify and try again.';
                 return out;
@@ -160,16 +160,16 @@ public without sharing class BotShieldCensusCheckout {
      * Returns null when the gate is closed. Reads only — the row was written
      * by BotShield's authenticated push; nothing here trusts the browser.
      */
-    private static BotShield_Census__c gateRow(String requestId) {
+    private static BotShield_Gate__c gateRow(String requestId) {
         if (String.isBlank(requestId)) { return null; }
-        List<BotShield_Census__c> rows = [
+        List<BotShield_Gate__c> rows = [
             SELECT Id, Status__c, Verified__c, Verified_At__c, Source_Record_ID__c
-            FROM BotShield_Census__c
+            FROM BotShield_Gate__c
             WHERE Request_ID__c = :requestId
             LIMIT 1
         ];
         if (rows.isEmpty()) { return null; }
-        BotShield_Census__c r = rows[0];
+        BotShield_Gate__c r = rows[0];
         if (r.Status__c != 'Completed') { return null; }
         if (r.Verified_At__c != null
             && r.Verified_At__c < Datetime.now().addMinutes(-MAX_VERIFICATION_AGE_MINUTES)) {

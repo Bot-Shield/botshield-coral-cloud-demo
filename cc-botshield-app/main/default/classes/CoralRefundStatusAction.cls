@@ -15,7 +15,7 @@ public without sharing class CoralRefundStatusAction {
         for (Request req : requests) {
             Response r = new Response();
             r.bookingNumber = req.bookingNumber;
-            BotShieldCensusCheckout.CancelStatus st = BotShieldCensusCheckout.getCancellationStatus(req.bookingNumber);
+            BotShieldGateCheckout.CancelStatus st = BotShieldGateCheckout.getCancellationStatus(req.bookingNumber);
             r.found = st.found;
             r.canceled = st.canceled;
             r.verdict = st.verdict;

@@ -1,7 +1,7 @@
 import { LightningElement } from 'lwc';
-import checkout from '@salesforce/apex/BotShieldCensusCheckout.checkout';
-import requestCancellation from '@salesforce/apex/BotShieldCensusCheckout.requestCancellation';
-import getCancellationStatus from '@salesforce/apex/BotShieldCensusCheckout.getCancellationStatus';
+import checkout from '@salesforce/apex/BotShieldGateCheckout.checkout';
+import requestCancellation from '@salesforce/apex/BotShieldGateCheckout.requestCancellation';
+import getCancellationStatus from '@salesforce/apex/BotShieldGateCheckout.getCancellationStatus';
 
 /**
  * Coral Cloud cart — Shopify-style slide-out checkout drawer, gated by the
@@ -17,7 +17,7 @@ import getCancellationStatus from '@salesforce/apex/BotShieldCensusCheckout.getC
  * The gate is <c-botshield-verify> (the SDK's <botshield-verify>, ported):
  * it renders the verify pill, the QR modal, and the component-owned
  * "Complete Booking" button, and it learns the outcome from THE ORG — BotShield
- * pushes the verification into BotShield_Census__c (CDC-enabled), the LWC
+ * pushes the verification into BotShield_Gate__c (CDC-enabled), the LWC
  * watches that row, and Apex re-reads the same row before creating bookings.
  * The client's word is never the gate.
  *

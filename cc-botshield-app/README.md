@@ -4,7 +4,7 @@ Demo-only metadata that wires **BotShield** into the Coral Cloud sample. It depe
 **BotShield managed package** (`botshield` namespace) being installed first — see the root README.
 
 - `lwc/coralCart` — Shopify-style cart drawer; hosts the package's `botshield-verify` Human Verification widget as the checkout gate; Cancel & refund on the confirmation screen.
-- `classes/BotShieldCensusCheckout` — Census-gated checkout (row-gated on `BotShield_Census__c`), cancellation start/status.
+- `classes/BotShieldGateCheckout` — Census-gated checkout (row-gated on `BotShield_Gate__c`), cancellation start/status.
 - `classes/Coral*Action` + `cc-service-app/genAiFunctions/Coral_*` — site-agent actions (list/cancel/refund status).
 - `flows/BotShield_Cancel_Booking_With_Refund` — Agents Ask refund co-sign (pause/resume on the package's platform event).
 - `bots/`, `genAiPlugins/`, `genAiPlannerBundles/`, `aiAuthoringBundles/`, `applications/`, `specs/` — the Coral Cloud demo agents (BotShield Concierge, Employee variant) and demo app.
