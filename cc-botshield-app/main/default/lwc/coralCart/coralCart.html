@@ -84,7 +84,9 @@
                     placeholder="you@example.com"
                     class={emailClass}
                     aria-invalid={emailInvalid}
+                    readonly={emailReadOnly}
                 />
+                <p lwc:if={signedInLabel} class="muted tiny">{signedInLabel}</p>
                 <p lwc:if={emailInvalid} class="field-error">Enter a valid email to complete the booking.</p>
             </div>
 
@@ -94,7 +96,7 @@
                 <!-- The gate — the SDK's <botshield-verify>, ported. Renders the
                      verify pill, the QR modal, the component-owned "Complete
                      Booking" button and the Census / MultiPass footer. Result
-                     transport = the org (BotShield_Census__c row, CDC). -->
+                     transport = the org (BotShield_Gate__c row, CDC). -->
                 <c-botshield-verify
                     site-key={siteKey}
                     scope={scope}

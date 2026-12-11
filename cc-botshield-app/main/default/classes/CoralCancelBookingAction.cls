@@ -35,7 +35,7 @@ public without sharing class CoralCancelBookingAction {
             }
             r.refundAmount = b.Total_Price__c;
             r.experienceName = b.Experience_Name__c;
-            BotShieldCensusCheckout.CancelResult cr = BotShieldCensusCheckout.requestCancellation(b.Name);
+            BotShieldGateCheckout.CancelResult cr = BotShieldGateCheckout.requestCancellation(b.Name);
             r.status = cr.status;
             r.requestId = cr.requestId;
             r.message = cr.status == 'pending'

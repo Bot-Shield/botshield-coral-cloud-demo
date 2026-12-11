@@ -1,5 +1,5 @@
 import { LightningElement, api } from 'lwc';
-import getVerificationStatus from '@salesforce/apex/BotShieldCensusCheckout.getVerificationStatus';
+import getVerificationStatus from '@salesforce/apex/BotShieldGateCheckout.getVerificationStatus';
 import { USER_IDLE_SVG, USER_VERIFIED_SVG, USER_FAILED_SVG, BOTSHIELD_WORDMARK_SVG } from './assets';
 
 /**
@@ -15,14 +15,14 @@ import { USER_IDLE_SVG, USER_VERIFIED_SVG, USER_FAILED_SVG, BOTSHIELD_WORDMARK_S
  *
  *   SDK   : browser ⇐ SSE ⇐ cdn worker ⇐ WG verification/status
  *   here  : app verifies ⇒ BotShield Console ⇒ ECA client-credentials PATCH ⇒
- *           BotShield_Census__c row (CDC fires) ⇒ this LWC sees the row
+ *           BotShield_Gate__c row (CDC fires) ⇒ this LWC sees the row
  *
  * transport attribute:
- *   "salesforce" (default) — watch the org's BotShield_Census__c row via Apex.
+ *   "salesforce" (default) — watch the org's BotShield_Gate__c row via Apex.
  *       Experience Cloud (esp. guest) has no streaming channel to the browser,
  *       so the watch is a short-interval Apex read; the CDC event is what the
  *       rest of the org reacts to. In Lightning Experience the same row can be
- *       observed with lightning/empApi on /data/BotShield_Census__ChangeEvent.
+ *       observed with lightning/empApi on /data/BotShield_Gate__ChangeEvent.
  *   "cdn" — poll the CDN worker's /api/check-verification like the SDK's own
  *       fallback path (no org round-trip; useful for demos without the push).
  *
