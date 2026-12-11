@@ -84,7 +84,9 @@
                     placeholder="you@example.com"
                     class={emailClass}
                     aria-invalid={emailInvalid}
+                    readonly={emailReadOnly}
                 />
+                <p lwc:if={signedInLabel} class="muted tiny">{signedInLabel}</p>
                 <p lwc:if={emailInvalid} class="field-error">Enter a valid email to complete the booking.</p>
             </div>
 

@@ -2,6 +2,7 @@ import { LightningElement } from 'lwc';
 import checkout from '@salesforce/apex/BotShieldGateCheckout.checkout';
 import requestCancellation from '@salesforce/apex/BotShieldGateCheckout.requestCancellation';
 import getCancellationStatus from '@salesforce/apex/BotShieldGateCheckout.getCancellationStatus';
+import getCurrentUserContext from '@salesforce/apex/BotShieldGateCheckout.getCurrentUserContext';
 
 /**
  * Coral Cloud cart — Shopify-style slide-out checkout drawer, gated by the
@@ -63,6 +64,9 @@ export default class CoralCart extends LightningElement {
     siteKey = SITE_KEY;
     scope = SCOPE;
     userRef = '';
+    // Set from the org when an authenticated Experience user is checking out.
+    loggedIn = false;
+    hasActiveLink = false;
 
     _onAdd = null;
 
@@ -74,6 +78,30 @@ export default class CoralCart extends LightningElement {
         }
         this._onAdd = (evt) => this.addItem(evt.detail);
         window.addEventListener(CART_EVENT, this._onAdd);
+        this.resolveIdentity();
+    }
+
+    /**
+     * Who is the platform_user_ref? A real BotShield partner sends its own
+     * logged-in user id and stores the BotShield id it gets back. We mirror
+     * that: ask the org for the authenticated Experience user's stable ref +
+     * email. Only when there is no identified user (guest site, or the lookup
+     * is unavailable) do we fall back to the per-browser random stand-in.
+     */
+    async resolveIdentity() {
+        try {
+            const ctx = await getCurrentUserContext();
+            if (ctx && ctx.loggedIn && ctx.userRef) {
+                this.loggedIn = true;
+                this.hasActiveLink = !!ctx.hasActiveLink;
+                this.userRef = ctx.userRef;
+                if (ctx.email) this.email = ctx.email;
+                return;
+            }
+        } catch (e) {
+            /* fall through to the guest stand-in */
+        }
+        this.loggedIn = false;
         this.userRef = this.loadOrMintUserRef();
     }
 
@@ -354,6 +382,16 @@ export default class CoralCart extends LightningElement {
     }
     get emailClass() {
         return this.emailInvalid ? 'email invalid' : 'email';
+    }
+    get emailReadOnly() {
+        // When signed in, the booking email is the identity's, not free-typed.
+        return this.loggedIn && !!this.email;
+    }
+    get signedInLabel() {
+        if (!this.loggedIn) return '';
+        return this.hasActiveLink
+            ? `Signed in as ${this.email} · already verified with BotShield`
+            : `Signed in as ${this.email}`;
     }
     get drawerClass() {
         return this.drawerOpen ? 'drawer open' : 'drawer';

@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<PermissionSet xmlns="http://soap.sforce.com/2006/04/metadata">
+    <label>BotShield Coral Demo Member</label>
+    <description>Demo-only: grants the Coral Cloud browse controllers (ExperienceController, ContextService) to a logged-in Experience member for the BotShield checkout-identity demo. Not in the managed package.</description>
+    <hasActivationRequired>false</hasActivationRequired>
+    <classAccesses>
+        <apexClass>ExperienceController</apexClass>
+        <enabled>true</enabled>
+    </classAccesses>
+    <classAccesses>
+        <apexClass>ContextService</apexClass>
+        <enabled>true</enabled>
+    </classAccesses>
+</PermissionSet>
